@@ -1,0 +1,12 @@
+pefile
+yara-python
+numpy
+pandas
+scikit-learn
+xgboost
+joblib
+shap
+matplotlib
+Flask
+Flask-SQLAlchemy
+pytest

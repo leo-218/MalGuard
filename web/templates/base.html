@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}MalGuard{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script defer src="{{ url_for('static', filename='app.js') }}"></script>
+</head>
+<body>
+<header><h1>MalGuard</h1><p>Phân tích tĩnh file Windows PE bằng YARA và Machine Learning</p>
+<a href="{{ url_for('index') }}">Trang chủ</a></header>
+<main>{% block content %}{% endblock %}
+<p class="notice">Điểm rủi ro là chỉ số sàng lọc, không phải xác suất file là mã độc. Low Risk không xác nhận file an toàn.</p></main>
+</body></html>

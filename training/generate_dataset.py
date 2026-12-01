@@ -83,6 +83,7 @@ def generate_dataset(n_samples=5000):
         random_state=RANDOM_STATE
     ).reset_index(drop=True)
 
+    DATASET_PATH.parent.mkdir(parents=True, exist_ok=True)
     df.to_csv(DATASET_PATH, index=False)
 
     print("Dataset created:", DATASET_PATH)

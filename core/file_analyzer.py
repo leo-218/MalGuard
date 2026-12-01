@@ -35,7 +35,10 @@ def calculate_hashes(file_path):
     sha256 = hashlib.sha256()
 
     with open(file_path, "rb") as file:
-        while chunk := file.read(8192):
+        while True:
+            chunk = file.read(8192)
+            if not chunk:
+                break
             md5.update(chunk)
             sha256.update(chunk)
 

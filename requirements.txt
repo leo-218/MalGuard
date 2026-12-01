@@ -1,12 +1,2 @@
-pefile
-yara-python
-numpy
-pandas
-scikit-learn
-xgboost
-joblib
-shap
-matplotlib
-Flask
-Flask-SQLAlchemy
-pytest
+# Main environment: Python 3.11 x64. Never install requirements-ember.txt here.
+-r requirements-lock.txt

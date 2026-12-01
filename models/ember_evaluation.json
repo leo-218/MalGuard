@@ -1,0 +1,43 @@
+{
+    "dataset": "EMBER 2018",
+    "threshold": 0.7442413916456229,
+    "target_fpr": 0.01,
+    "validation_metrics": {
+        "accuracy": 0.96215,
+        "precision": 0.9894000423998304,
+        "recall": 0.9342408167350615,
+        "f1": 0.961029601029601,
+        "roc_auc": 0.9951408460640854,
+        "false_positive_rate": 0.009991008092716556,
+        "false_negative_rate": 0.06575918326493845,
+        "confusion_matrix": [
+            [
+                9909,
+                100
+            ],
+            [
+                657,
+                9334
+            ]
+        ]
+    },
+    "test_metrics": {
+        "accuracy": 0.9517333333333333,
+        "precision": 0.9742314963938099,
+        "recall": 0.9279663843126793,
+        "f1": 0.9505363120858099,
+        "roc_auc": 0.9905883668392442,
+        "false_positive_rate": 0.024521889784767107,
+        "false_negative_rate": 0.07203361568732075,
+        "confusion_matrix": [
+            [
+                14639,
+                368
+            ],
+            [
+                1080,
+                13913
+            ]
+        ]
+    }
+}

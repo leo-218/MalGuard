@@ -7,6 +7,8 @@ from config import REPORTS_DIR
 
 def generate_report(result):
 
+    REPORTS_DIR.mkdir(parents=True, exist_ok=True)
+
     # Tạo tên báo cáo không bị trùng
     timestamp = datetime.now(
         timezone.utc
@@ -29,7 +31,8 @@ def generate_report(result):
             result,
             file,
             indent=4,
-            ensure_ascii=False
+            ensure_ascii=False,
+            allow_nan=False
         )
 
     return report_path

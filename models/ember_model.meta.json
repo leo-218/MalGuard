@@ -1,0 +1,25 @@
+{
+  "artifact_version": 1,
+  "model_name": "LightGBM",
+  "dataset": "EMBER 2018",
+  "feature_dim": 2381,
+  "feature_version": 2,
+  "threshold": 0.7442413916456229,
+  "demo": false,
+  "objective": "binary",
+  "model_sha256": "f6261913b84f54b0e848aad6e99581f715cb1214c2aa27bbd5e95c8fad8aaca5",
+  "exported_at": "2026-12-01T08:57:34.168595+00:00",
+  "training_lightgbm_version": "3.3.5",
+  "extractor": {
+    "feature_version": 2,
+    "feature_dim": 2381,
+    "lief_version": "0.10.1-bfe5414",
+    "sklearn_version": "0.24.2",
+    "numpy_version": "1.21.6",
+    "extractor_sha256": "038181daa52c1378212f11994f816c1e2dbbc013c39e65b6ed35c45abf01c5b9"
+  },
+  "parity": {
+    "vectors": 9,
+    "max_absolute_difference": 0.0
+  }
+}

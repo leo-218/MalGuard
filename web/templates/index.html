@@ -1,112 +1,27 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1">
-
-    <title>MalGuard Dashboard</title>
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css') }}">
-</head>
-
-<body>
-
-<header>
-    <h1>MalGuard</h1>
-    <p>Hybrid Malware Detection System</p>
-</header>
-
-<main>
-
-    {% if demo %}
-    <div class="warning">
-        DEMO MODEL — Results are not validated
-        malware detection decisions.
-    </div>
-    {% endif %}
-
-    <div class="stats">
-
-        <div class="card">
-            <p>Total Scanned</p>
-            <h2>{{ total }}</h2>
-        </div>
-
-        <div class="card">
-            <p>High Risk Scores</p>
-            <h2>{{ high_risk }}</h2>
-        </div>
-
-    </div>
-
-    <section class="card">
-
-        <h2>File Scanner</h2>
-
-        <p>Static analysis of Windows PE files.</p>
-
-        <form action="{{ url_for('scan') }}"
-              method="POST"
-              enctype="multipart/form-data">
-
-            <input type="file"
-                   name="file"
-                   accept=".exe,.dll"
-                   required>
-
-            <button type="submit">
-                Analyze File
-            </button>
-
-        </form>
-
-    </section>
-
-    <section class="card">
-
-        <h2>Analysis History</h2>
-
-        <table>
-
-            <thead>
-                <tr>
-                    <th>File</th>
-                    <th>Score</th>
-                    <th>Classification</th>
-                    <th>Report</th>
-                </tr>
-            </thead>
-
-            <tbody>
-
-                {% for record in records %}
-
-                <tr>
-                    <td>{{ record.file_name }}</td>
-                    <td>{{ record.risk_score }}</td>
-                    <td>{{ record.classification }}</td>
-
-                    <td>
-                        <a href="{{ url_for(
-                            'analysis_result',
-                            record_id=record.id
-                        ) }}">
-                            View
-                        </a>
-                    </td>
-                </tr>
-
-                {% endfor %}
-
-            </tbody>
-
-        </table>
-
-    </section>
-
-</main>
-
-</body>
-</html>
+{% extends "base.html" %}
+{% block content %}
+<div class="stats">
+  <section class="card"><p>Tổng lượt phân tích</p><h2>{{ total }}</h2></section>
+  <section class="card"><p>Kết quả High Risk</p><h2>{{ high_risk }}</h2></section>
+</div>
+<section class="card">
+<h2>Phân tích file</h2>
+<p>Hỗ trợ EXE/DLL có cấu trúc PE hợp lệ, tối đa 20 MiB. File chỉ được đọc để phân tích, không được chạy.</p>
+<form action="{{ url_for('scan') }}" method="POST" enctype="multipart/form-data">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label for="file">File cần kiểm tra</label>
+<input id="file" type="file" name="file" accept=".exe,.dll" required>
+<button type="submit">Phân tích</button>
+</form><p>Mỗi tiến trình phục vụ xử lý một file tại một thời điểm; tác vụ có giới hạn thời gian.</p>
+</section>
+<section class="card"><h2>Lịch sử 20 lượt gần nhất</h2>
+<table><thead><tr><th>File</th><th>Điểm</th><th>Kết luận</th><th>Báo cáo</th></tr></thead><tbody>
+{% for record in records %}
+<tr><td>{{ record.file_name }}</td>
+<td>{% if record.result.get('status') == 'incomplete' %}—{% else %}{{ record.risk_score }}{% endif %}</td>
+<td>{{ record.classification }}</td><td><a href="{{ url_for('analysis_result', record_id=record.id) }}">Xem</a></td></tr>
+{% else %}<tr><td colspan="4">Chưa có kết quả.</td></tr>{% endfor %}
+</tbody></table></section>
+{% if protected %}<form action="{{ url_for('logout') }}" method="POST">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">Đăng xuất</button></form>{% endif %}
+{% endblock %}

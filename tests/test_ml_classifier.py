@@ -1,22 +1,26 @@
 import pytest
+import numpy as np
 
-from config import MODEL_PATH
+from config import (
+    EMBER_MODEL_PATH,
+    EMBER_FEATURE_DIM
+)
+
 from core.ml_classifier import MLClassifier
-from training.schema import FEATURE_NAMES
 
 
 @pytest.mark.skipif(
-    not MODEL_PATH.exists(),
-    reason="Train the model first"
+    not EMBER_MODEL_PATH.exists(),
+    reason="Train EMBER model first"
 )
 def test_ml_prediction():
 
     classifier = MLClassifier()
 
-    # Dữ liệu giả lập để kiểm tra interface
-    features = {
-        name: 0 for name in FEATURE_NAMES
-    }
+    features = np.zeros(
+        EMBER_FEATURE_DIM,
+        dtype=np.float32
+    )
 
     result = classifier.predict(features)
 
@@ -24,4 +28,4 @@ def test_ml_prediction():
 
     assert result["prediction"] in [0, 1]
 
-    assert "model_name" in result
+    assert result["demo"] is False

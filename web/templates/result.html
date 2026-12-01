@@ -1,128 +1,47 @@
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-
-    <meta charset="UTF-8">
-    <title>MalGuard Analysis Result</title>
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css') }}">
-
-</head>
-
-<body>
-
-<header>
-    <h1>Analysis Result</h1>
-    <a href="{{ url_for('index') }}">Back to Dashboard</a>
-</header>
-
-<main>
-
-    {% if result.ml.demo %}
-    <div class="warning">
-        Synthetic-data model. Demonstration only.
-    </div>
-    {% endif %}
-
-    <section class="card">
-
-        <h2>{{ record.file_name }}</h2>
-
-        <p class="hash">
-            SHA-256: {{ record.sha256 }}
-        </p>
-
-        <h1>{{ record.risk_score }}/100</h1>
-
-        <h3>{{ record.classification }}</h3>
-
-        <p>
-            ML Score:
-            {{ (result.ml.malware_score * 100)|round(2) }}%
-        </p>
-
-        <p>Model: {{ result.ml.model_name }}</p>
-
-    </section>
-
-    <section class="card">
-
-        <h2>YARA Detection</h2>
-
-        {% for match in result.yara_matches %}
-
-        <p>
-            <strong>{{ match.rule }}</strong>
-            — {{ match.severity }}
-        </p>
-
-        <p>{{ match.description }}</p>
-
-        {% else %}
-
-        <p>No matching YARA rules.</p>
-
-        {% endfor %}
-
-    </section>
-
-    <section class="card">
-
-        <h2>PE Features</h2>
-
-        <table>
-
-            {% for key, value in result.features.items() %}
-
-            <tr>
-                <td>{{ key }}</td>
-                <td>{{ value }}</td>
-            </tr>
-
-            {% endfor %}
-
-        </table>
-
-    </section>
-
-    <section class="card">
-
-        <h2>SHAP Explanation</h2>
-
-        <table>
-
-            <tr>
-                <th>Feature</th>
-                <th>Value</th>
-                <th>Contribution</th>
-            </tr>
-
-            {% for item in result.explanation %}
-
-            <tr>
-                <td>{{ item.feature }}</td>
-                <td>{{ item.value|round(4) }}</td>
-                <td>{{ item.contribution|round(4) }}</td>
-            </tr>
-
-            {% endfor %}
-
-        </table>
-
-    </section>
-
-    <a class="button"
-       href="{{ url_for('report', record_id=record.id) }}">
-        Download JSON Report
-    </a>
-
-    <button onclick="window.print()">
-        Print / Save PDF
-    </button>
-
-</main>
-
-</body>
-</html>
+{% extends "base.html" %}
+{% block title %}Kết quả — MalGuard{% endblock %}
+{% block content %}
+{% if result.ml and result.ml.demo %}<p class="warning">Model dữ liệu tổng hợp, chỉ phục vụ minh họa.</p>{% endif %}
+{% if result.get('status') == 'incomplete' %}<p class="warning">Phân tích chưa hoàn tất. Không có kết luận rủi ro cuối cùng.</p>{% endif %}
+<section class="card">
+<h2>{{ record.file_name }}</h2><p class="hash">SHA-256: {{ record.sha256 }}</p>
+<h2>{% if result.risk_score is not none %}{{ result.risk_score }}/100{% else %}Chưa có điểm{% endif %}</h2>
+<h3>{{ result.classification }}</h3>
+{% if result.ml %}
+<p>ML score: {{ (result.ml.malware_score * 100)|round(2) }}%
+{% if result.ml.threshold is defined %} | Ngưỡng ML: {{ (result.ml.threshold * 100)|round(2) }}%{% endif %}</p>
+<p>Model: {{ result.ml.model_name }} | Dataset: {{ result.ml.get('dataset', 'Không ghi nhận') }}</p>
+{% endif %}
+{% for reason in result.get('decision_reasons', []) %}<p>{{ reason }}</p>{% endfor %}
+<p>Trạng thái: {{ result.get('status', 'Báo cáo phiên bản cũ') }}
+{% if result.duration_seconds is defined %} | Thời gian: {{ result.duration_seconds }} giây{% endif %}</p>
+{% for error in result.get('errors', []) %}<p class="warning">{{ error.stage }}: {{ error.type }} — {{ error.message }}</p>{% endfor %}
+</section>
+<section class="card"><h2>Bằng chứng YARA</h2>
+{% for match in result.yara_matches %}
+<h3>{{ match.rule }} — {{ match.severity }}</h3><p>{{ match.description }}</p>
+<p>Độ tin cậy: {{ match.get('confidence', 'unknown') }} | Nhóm: {{ match.get('category', 'uncategorized') }}
+{% if match.get('mitre_attack') %} | MITRE: {{ match.mitre_attack }} (chỉ báo tĩnh){% endif %}</p>
+{% if match.get('test_only') %}<p>Rule kiểm thử, không tính điểm.</p>{% endif %}
+{% for evidence in match.get('evidence', []) %}
+<p class="hash">{{ evidence.identifier }} tại offset {{ evidence.offset }}; {{ evidence.matched_length }} byte; hex: {{ evidence.preview_hex }}</p>
+{% endfor %}
+{% else %}<p>Không có rule khớp.</p>{% endfor %}
+</section>
+<section class="card"><h2>Đặc trưng PE</h2><table>
+{% for key, value in result.features.items() %}
+<tr><th>{{ key }}</th><td>{% if value is iterable and value is not string %}<pre>{{ value|tojson(indent=2) }}</pre>{% else %}{{ value }}{% endif %}</td></tr>
+{% endfor %}
+</table></section>
+<section class="card"><h2>Giải thích SHAP cho mô hình ML</h2>
+<p>{{ result.get('explanation_scale', 'Thang đo không được ghi trong báo cáo cũ') }}</p>
+<p>Đóng góp dương làm tăng đầu ra ML; đóng góp âm làm giảm. Hash bucket có thể chứa nhiều thuộc tính.</p>
+{% if result.get('explanation_error') %}<p class="warning">Không tạo được giải thích: {{ result.explanation_error }}</p>
+{% elif result.explanation %}
+<table><tr><th>Đặc trưng</th><th>Giá trị</th><th>Đóng góp</th></tr>
+{% for item in result.explanation %}<tr><td>{{ item.feature }}</td><td>{{ item.value|round(4) }}</td><td>{{ item.contribution|round(4) }}</td></tr>{% endfor %}
+</table>{% else %}<p>Không có giải thích cho lượt phân tích này.</p>{% endif %}
+</section>
+<a class="button" href="{{ url_for('report', record_id=record.id) }}">Tải báo cáo JSON</a>
+<button type="button" id="print-report">In / Lưu PDF</button>
+{% endblock %}

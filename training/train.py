@@ -53,7 +53,9 @@ def evaluate(model, X, y):
     }
 
 
-def train(demo=False):
+def train(demo=True):
+
+    MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
 
     # Đọc dataset
     df = pd.read_csv(DATASET_PATH)
@@ -174,12 +176,15 @@ def train(demo=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
 
-    parser.add_argument(
+    kind = parser.add_mutually_exclusive_group()
+    kind.add_argument(
         "--demo",
         action="store_true",
         help="Mark the model as trained on synthetic data"
     )
 
+    kind.add_argument("--real-data", action="store_true", help="Explicitly assert the CSV contains real labelled samples")
+
     args = parser.parse_args()
 
-    train(demo=args.demo)
+    train(demo=not args.real_data)

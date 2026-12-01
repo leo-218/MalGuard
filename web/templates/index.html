@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>MalGuard Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<header>
+    <h1>MalGuard</h1>
+    <p>Hybrid Malware Detection System</p>
+</header>
+
+<main>
+
+    {% if demo %}
+    <div class="warning">
+        DEMO MODEL — Results are not validated
+        malware detection decisions.
+    </div>
+    {% endif %}
+
+    <div class="stats">
+
+        <div class="card">
+            <p>Total Scanned</p>
+            <h2>{{ total }}</h2>
+        </div>
+
+        <div class="card">
+            <p>High Risk Scores</p>
+            <h2>{{ high_risk }}</h2>
+        </div>
+
+    </div>
+
+    <section class="card">
+
+        <h2>File Scanner</h2>
+
+        <p>Static analysis of Windows PE files.</p>
+
+        <form action="{{ url_for('scan') }}"
+              method="POST"
+              enctype="multipart/form-data">
+
+            <input type="file"
+                   name="file"
+                   accept=".exe,.dll"
+                   required>
+
+            <button type="submit">
+                Analyze File
+            </button>
+
+        </form>
+
+    </section>
+
+    <section class="card">
+
+        <h2>Analysis History</h2>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>File</th>
+                    <th>Score</th>
+                    <th>Classification</th>
+                    <th>Report</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for record in records %}
+
+                <tr>
+                    <td>{{ record.file_name }}</td>
+                    <td>{{ record.risk_score }}</td>
+                    <td>{{ record.classification }}</td>
+
+                    <td>
+                        <a href="{{ url_for(
+                            'analysis_result',
+                            record_id=record.id
+                        ) }}">
+                            View
+                        </a>
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </section>
+
+</main>
+
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <title>MalGuard Analysis Result</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body>
+
+<header>
+    <h1>Analysis Result</h1>
+    <a href="{{ url_for('index') }}">Back to Dashboard</a>
+</header>
+
+<main>
+
+    {% if result.ml.demo %}
+    <div class="warning">
+        Synthetic-data model. Demonstration only.
+    </div>
+    {% endif %}
+
+    <section class="card">
+
+        <h2>{{ record.file_name }}</h2>
+
+        <p class="hash">
+            SHA-256: {{ record.sha256 }}
+        </p>
+
+        <h1>{{ record.risk_score }}/100</h1>
+
+        <h3>{{ record.classification }}</h3>
+
+        <p>
+            ML Score:
+            {{ (result.ml.malware_score * 100)|round(2) }}%
+        </p>
+
+        <p>Model: {{ result.ml.model_name }}</p>
+
+    </section>
+
+    <section class="card">
+
+        <h2>YARA Detection</h2>
+
+        {% for match in result.yara_matches %}
+
+        <p>
+            <strong>{{ match.rule }}</strong>
+            — {{ match.severity }}
+        </p>
+
+        <p>{{ match.description }}</p>
+
+        {% else %}
+
+        <p>No matching YARA rules.</p>
+
+        {% endfor %}
+
+    </section>
+
+    <section class="card">
+
+        <h2>PE Features</h2>
+
+        <table>
+
+            {% for key, value in result.features.items() %}
+
+            <tr>
+                <td>{{ key }}</td>
+                <td>{{ value }}</td>
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+    </section>
+
+    <section class="card">
+
+        <h2>SHAP Explanation</h2>
+
+        <table>
+
+            <tr>
+                <th>Feature</th>
+                <th>Value</th>
+                <th>Contribution</th>
+            </tr>
+
+            {% for item in result.explanation %}
+
+            <tr>
+                <td>{{ item.feature }}</td>
+                <td>{{ item.value|round(4) }}</td>
+                <td>{{ item.contribution|round(4) }}</td>
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+    </section>
+
+    <a class="button"
+       href="{{ url_for('report', record_id=record.id) }}">
+        Download JSON Report
+    </a>
+
+    <button onclick="window.print()">
+        Print / Save PDF
+    </button>
+
+</main>
+
+</body>
+</html>

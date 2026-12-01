@@ -1,0 +1,70 @@
+{
+    "dataset_type": "synthetic",
+    "validation_results": {
+        "Decision Tree": {
+            "accuracy": 0.7146666666666667,
+            "precision": 0.7058823529411765,
+            "recall": 0.736,
+            "f1": 0.720626631853786,
+            "confusion_matrix": [
+                [
+                    260,
+                    115
+                ],
+                [
+                    99,
+                    276
+                ]
+            ]
+        },
+        "Random Forest": {
+            "accuracy": 0.7573333333333333,
+            "precision": 0.7573333333333333,
+            "recall": 0.7573333333333333,
+            "f1": 0.7573333333333333,
+            "confusion_matrix": [
+                [
+                    284,
+                    91
+                ],
+                [
+                    91,
+                    284
+                ]
+            ]
+        },
+        "XGBoost": {
+            "accuracy": 0.752,
+            "precision": 0.7506631299734748,
+            "recall": 0.7546666666666667,
+            "f1": 0.7526595744680851,
+            "confusion_matrix": [
+                [
+                    281,
+                    94
+                ],
+                [
+                    92,
+                    283
+                ]
+            ]
+        }
+    },
+    "best_model": "Random Forest",
+    "test_metrics": {
+        "accuracy": 0.7733333333333333,
+        "precision": 0.7777777777777778,
+        "recall": 0.7653333333333333,
+        "f1": 0.771505376344086,
+        "confusion_matrix": [
+            [
+                293,
+                82
+            ],
+            [
+                88,
+                287
+            ]
+        ]
+    }
+}

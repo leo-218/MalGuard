@@ -1,0 +1,60 @@
+{
+    "metadata": {
+        "file_name": "notepad.exe",
+        "file_size": 360448,
+        "extension": ".exe",
+        "md5": "ffc9cb93f506ef7748c5c412768add3c",
+        "sha256": "2d0b3948c1edc5c6a1d1f3e3658613252cfbbfa1b98b46cb7cc8e5bf2efb158f"
+    },
+    "features": {
+        "file_size": 360448,
+        "file_entropy": 6.482615209502587,
+        "number_of_sections": 8,
+        "number_of_dlls": 50,
+        "number_of_imports": 315,
+        "entry_point": 6592,
+        "size_of_code": 163840,
+        "size_of_image": 368640,
+        "mean_section_entropy": 3.2025546774758924,
+        "max_section_entropy": 6.968012866740213,
+        "writable_executable_sections": 0,
+        "is_dll": 0
+    },
+    "yara_matches": [],
+    "yara_score": 0.0,
+    "ml": {
+        "model_name": "Random Forest",
+        "malware_score": 0.48,
+        "prediction": 0,
+        "demo": true
+    },
+    "risk_score": 28.8,
+    "classification": "Demo - Low Risk",
+    "explanation": [
+        {
+            "feature": "mean_section_entropy",
+            "value": 3.2025546774758924,
+            "contribution": -0.10028180599303156
+        },
+        {
+            "feature": "file_entropy",
+            "value": 6.482615209502587,
+            "contribution": 0.08105162352605894
+        },
+        {
+            "feature": "writable_executable_sections",
+            "value": 0.0,
+            "contribution": -0.07784693753675503
+        },
+        {
+            "feature": "number_of_imports",
+            "value": 315.0,
+            "contribution": 0.04416899271881916
+        },
+        {
+            "feature": "max_section_entropy",
+            "value": 6.968012866740213,
+            "contribution": 0.030176200376444497
+        }
+    ]
+}

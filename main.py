@@ -1,38 +1,28 @@
 import argparse
 import json
-import yara
 
-from core.file_analyzer import analyze_file
-from core.feature_extractor import extract_features
-from core.yara_scanner import YaraScanner
+from core.hybrid_engine import HybridEngine
+from core.report_generator import generate_report
 
 def main():
     parser = argparse.ArgumentParser(
         description="MalGuard Static Malware Analyzer"
     )
 
-    parser.add_argument("file")
+    parser.add_argument("file", help="Path to a Windows PE file to analyze")
 
     args = parser.parse_args()
 
     try:
-        metadata = analyze_file(args.file)
+        engine = HybridEngine()
 
-        features = extract_features(args.file)
+        result = engine.analyze(args.file, explain=True)
 
-        scanner = YaraScanner()
+        report_path = generate_report(result)
 
-        matches = scanner.scan(args.file)
-        
-        result = {
-            "metadata": metadata,
-            "features": features,
-            "matches": matches  
-        }
+        print(f"\nReport generated: {report_path}")
 
-        print(json.dumps(result, indent=4))
-
-    except (OSError, ValueError, yara.Error) as error:
+    except Exception as error:
         print(f"Analysis failed: {error}")
         return 1
 
